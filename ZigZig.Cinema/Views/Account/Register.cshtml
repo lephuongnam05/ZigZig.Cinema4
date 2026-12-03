@@ -1,0 +1,102 @@
+﻿@model ZigZig.Cinema.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+}
+<div class="container">
+    <div class="auth-container">
+        <h2 class="auth-title">ĐĂNG KÝ TÀI KHOẢN</h2>
+
+        <form asp-action="Register" method="post" class="auth-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Họ và tên</label>
+                <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên..." />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="example@gmail.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Số điện thoại</label>
+                <input asp-for="PhoneNumber" class="form-control" placeholder="0901234567" />
+                <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label fw-bold d-block">Ngày sinh & Giới tính <span class="text-danger">*</span></label>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+
+                        <!-- Select Chọn Ngày -->
+                        <select asp-for="Day" class="form-select d-inline-block" style="width: 85px;">
+                            @for (int d = 1; d <= 31; d++)
+                            {
+                                <option value="@d">@(d < 10 ? "0" + d : d.ToString())</option>
+                            }
+                        </select>
+
+                        <!-- Select Chọn Tháng -->
+                        <select asp-for="Month" class="form-select d-inline-block" style="width: 85px;">
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                <option value="@m">@(m < 10 ? "0" + m : m.ToString())</option>
+                            }
+                        </select>
+
+                        <!-- Select Chọn Năm -->
+                        <select asp-for="Year" class="form-select d-inline-block" style="width: 105px;">
+                            @for (int y = DateTime.Now.Year; y >= 1950; y--)
+                            {
+                                <option value="@y">@y</option>
+                            }
+                        </select>
+
+                        <span class="text-danger fw-bold ms-1 me-2">*</span>
+
+                        <!-- Radio chọn Giới tính Nam / Nữ -->
+                        <div class="form-check form-check-inline mb-0 ms-2">
+                            <input class="form-check-input" type="radio" asp-for="Gender" id="adminGenderNam" value="Nam" checked>
+                            <label class="form-check-label fw-bold" for="adminGenderNam">Nam</label>
+                        </div>
+                        <div class="form-check form-check-inline mb-0">
+                            <input class="form-check-input" type="radio" asp-for="Gender" id="adminGenderNu" value="Nữ">
+                            <label class="form-check-label fw-bold" for="adminGenderNu">Nữ</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Mật khẩu</label>
+                <input asp-for="Password" class="form-control" placeholder="******" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Xác nhận mật khẩu</label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="******" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-submit mb-3">ĐĂNG KÝ NGAY</button>
+
+            <div class="text-center">
+                <span class="text-muted">Đã có tài khoản?</span>
+                <a asp-action="Login" class="text-danger fw-bold text-decoration-none">Đăng nhập</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

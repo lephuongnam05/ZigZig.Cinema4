@@ -1,0 +1,187 @@
+﻿@model IEnumerable<ZigZig.Cinema.Models.Movie>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+    var movieList = Model?.ToList() ?? new List<ZigZig.Cinema.Models.Movie>();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<!-- BANNER SLIDE CHỈ HIỂN THỊ HÌNH POSTER PHIM (Click vào ảnh -> Trang chi tiết phim) -->
+<div id="heroCarousel" class="carousel slide bg-dark mb-5 border-bottom border-danger border-3" data-bs-ride="carousel" data-bs-interval="3500">
+    @if (movieList.Any())
+    {
+        <!-- Dấu chấm chuyển slide -->
+        <div class="carousel-indicators">
+            @for (int i = 0; i < movieList.Count; i++)
+            {
+                <button type="button"
+                        data-bs-target="#heroCarousel"
+                        data-bs-slide-to="@i"
+                        class="@(i == 0 ? "active" : "")"
+                        aria-current="@(i == 0 ? "true" : "false")"></button>
+            }
+        </div>
+
+        <div class="carousel-inner">
+            @for (int i = 0; i < movieList.Count; i++)
+            {
+                var movie = movieList[i];
+                var poster = string.IsNullOrEmpty(movie.PosterUrl) ? "https://via.placeholder.com/800x450?text=ZigZag+Cinema" : movie.PosterUrl;
+
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <!-- Bấm vào toàn bộ slide sẽ mở trang chi tiết phim -->
+                    <a asp-controller="Movie" asp-action="Details" asp-route-id="@movie.MovieId" class="d-block position-relative overflow-hidden" style="height: 460px; background-color: #111;">
+                        <!-- Nền mờ từ chính poster để lấp đầy 2 bên màn hình -->
+                        <div style="position: absolute; inset: 0; background-image: url('@poster'); background-size: cover; background-position: center; filter: blur(18px) brightness(0.4); transform: scale(1.15);"></div>
+
+                        <!-- Hình ảnh Poster sắc nét ở chính giữa -->
+                        <img src="@poster"
+                             alt="@movie.Title"
+                             class="d-block mx-auto h-100 position-relative shadow-lg"
+                             style="object-fit: contain; z-index: 1;" />
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Slide dự phòng khi Database chưa có phim -->
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <a href="#movies-section" class="d-block position-relative overflow-hidden" style="height: 460px; background-color: #111;">
+                    <div style="position: absolute; inset: 0; background-image: url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1200&fit=crop'); background-size: cover; background-position: center; filter: blur(18px) brightness(0.4); transform: scale(1.15);"></div>
+                    <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=800&fit=crop"
+                         class="d-block mx-auto h-100 position-relative"
+                         style="object-fit: contain; z-index: 1;"
+                         alt="Avengers: Endgame" />
+                </a>
+            </div>
+            <div class="carousel-item">
+                <a href="#movies-section" class="d-block position-relative overflow-hidden" style="height: 460px; background-color: #111;">
+                    <div style="position: absolute; inset: 0; background-image: url('https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=1200&fit=crop'); background-size: cover; background-position: center; filter: blur(18px) brightness(0.4); transform: scale(1.15);"></div>
+                    <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=800&fit=crop"
+                         class="d-block mx-auto h-100 position-relative"
+                         style="object-fit: contain; z-index: 1;"
+                         alt="Interstellar" />
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Nút chuyển trái / phải -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" style="width: 5%; z-index: 2;">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" style="width: 5%; z-index: 2;">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- Danh sách phim đang chiếu -->
+<div id="movies-section" class="container pb-5">
+    <div class="d-flex align-items-center mb-4 pt-3">
+        <i class="bi bi-fire text-danger fs-3 me-2"></i>
+        <h2 class="section-title mb-0">PHIM ĐANG CHIẾU</h2>
+    </div>
+
+    <div class="movie-scroll-container g-3">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="card movie-card shadow-sm position-relative overflow-hidden">
+
+                        <!-- 1. BẤM VÀO POSTER -> VÀO TRANG CHI TIẾT PHIM -->
+                        <a asp-controller="Movie" asp-action="Details" asp-route-id="@item.MovieId" class="d-block text-decoration-none">
+                            <img src="@(string.IsNullOrEmpty(item.PosterUrl) ? "https://via.placeholder.com/300x420?text=ZigZag+Cinema" : item.PosterUrl)"
+                                 alt="@item.Title"
+                                 class="img-fluid w-100 movie-poster" />
+                        </a>
+
+                        <!-- BADGE TRẠNG THÁI -->
+                        @if (item.Status == "HOT")
+                        {
+                            <span class="badge-tag badge-hot">HOT</span>
+                        }
+                        else if (item.Status == "NEW")
+                        {
+                            <span class="badge-tag badge-new">MỚI</span>
+                        }
+
+                        <!-- 2. NÚT ĐẶT VÉ NẰM LỚP ĐÈ KHI HOVER -->
+                        <div class="movie-overlay-btn">
+                            <a asp-controller="Booking" asp-action="SelectShowtime" asp-route-movieId="@item.MovieId"
+                               class="btn btn-danger btn-sm w-100 fw-bold shadow">
+                                ĐẶT VÉ NGAY
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- TÊN PHIM VÀ THỜI LƯỢNG (BẤM VÀO TÊN CŨNG VÀO TRANG CHI TIẾT) -->
+                    <h6 class="movie-title text-center fw-bold text-truncate mb-1 mt-2">
+                        <a asp-controller="Movie" asp-action="Details" asp-route-id="@item.MovieId" class="text-decoration-none text-dark">
+                            @item.Title
+                        </a>
+                    </h6>
+                    <div class="text-center text-muted small">
+                        <i class="bi bi-clock me-1"></i>@(item.Duration) phút
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <!-- Dữ liệu Giả lập (Mockup) hiển thị khi Database chưa có dữ liệu phim -->
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card movie-card shadow-sm">
+                    <span class="badge-tag badge-hot">HOT</span>
+                    <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=400&fit=crop" class="movie-poster" alt="Movie Demo 1">
+                    <div class="movie-overlay-btn">
+                        <a href="#" class="btn btn-danger btn-sm w-100 fw-bold">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+                <h6 class="movie-title text-center fw-bold text-truncate mb-1 mt-2">Avengers: Endgame</h6>
+                <div class="text-center text-muted small"><i class="bi bi-clock me-1"></i>181 phút</div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card movie-card shadow-sm">
+                    <span class="badge-tag badge-new">MỚI</span>
+                    <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=400&fit=crop" class="movie-poster" alt="Movie Demo 2">
+                    <div class="movie-overlay-btn">
+                        <a href="#" class="btn btn-danger btn-sm w-100 fw-bold">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+                <h6 class="movie-title text-center fw-bold text-truncate mb-1 mt-2">Interstellar</h6>
+                <div class="text-center text-muted small"><i class="bi bi-clock me-1"></i>169 phút</div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card movie-card shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=400&fit=crop" class="movie-poster" alt="Movie Demo 3">
+                    <div class="movie-overlay-btn">
+                        <a href="#" class="btn btn-danger btn-sm w-100 fw-bold">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+                <h6 class="movie-title text-center fw-bold text-truncate mb-1 mt-2">Inception</h6>
+                <div class="text-center text-muted small"><i class="bi bi-clock me-1"></i>148 phút</div>
+            </div>
+
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card movie-card shadow-sm">
+                    <img src="https://images.unsplash.com/photo-1604200213928-ba3cf4fc8436?q=80&w=400&fit=crop" class="movie-poster" alt="Movie Demo 4">
+                    <div class="movie-overlay-btn">
+                        <a href="#" class="btn btn-danger btn-sm w-100 fw-bold">ĐẶT VÉ NGAY</a>
+                    </div>
+                </div>
+                <h6 class="movie-title text-center fw-bold text-truncate mb-1 mt-2">Spider-Man: No Way Home</h6>
+                <div class="text-center text-muted small"><i class="bi bi-clock me-1"></i>148 phút</div>
+            </div>
+        }
+    </div>
+</div>

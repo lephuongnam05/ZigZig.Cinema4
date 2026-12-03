@@ -1,0 +1,54 @@
+﻿/* ==========================================
+   AUTHENTICATION STYLES (auth.css)
+   Dùng cho: Login.cshtml và Register.cshtml
+   ========================================== */
+
+.auth-container {
+    max-width: 450px;
+    margin: 60px auto;
+    background: #ffffff;
+    padding: 35px 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.auth-title {
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: #1a1d20;
+    text-align: center;
+    margin-bottom: 25px;
+    letter-spacing: 0.5px;
+}
+
+.auth-form .form-label {
+    color: #333333;
+    font-size: 0.9rem;
+}
+
+.auth-form .form-control {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .auth-form .form-control:focus {
+        border-color: #e50914;
+        box-shadow: 0 0 0 0.25rem rgba(229, 9, 20, 0.15);
+    }
+
+.auth-form .btn-submit {
+    background-color: #e50914;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    width: 100%;
+    transition: background-color 0.2s ease-in-out;
+}
+
+    .auth-form .btn-submit:hover {
+        background-color: #b80710;
+    }

@@ -1,0 +1,104 @@
+﻿@model IEnumerable<ZigZig.Cinema.Models.Booking>
+
+@{
+    ViewData["Title"] = "Vé của tôi";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark mb-0">
+            <i class="bi bi-ticket-perforated-fill text-danger me-2"></i>LỊCH SỬ ĐẶT VÉ CỦA TÔI
+        </h3>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-danger fw-bold">
+            <i class="bi bi-plus-circle me-1"></i> Đặt thêm vé
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                bool isUpcoming = item.Showtime != null && item.Showtime.StartTime >= DateTime.Now;
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 rounded-4 h-100 overflow-hidden">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 px-3">
+                            <span class="fw-bold">MÃ ĐƠN VÉ: <span class="text-warning">#@item.BookingId</span></span>
+                            @if (item.Status == "SUCCESS")
+                            {
+                                <span class="badge bg-success">Đã thanh toán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">@item.Status</span>
+                            }
+                        </div>
+
+                        <div class="card-body p-3">
+                            <div class="d-flex gap-3">
+                                <img src="@(string.IsNullOrEmpty(item.Showtime?.Movie?.PosterUrl) ? "https://via.placeholder.com/100x140" : item.Showtime.Movie.PosterUrl)"
+                                     alt="@item.Showtime?.Movie?.Title"
+                                     class="rounded-3 shadow-sm"
+                                     style="width: 95px; height: 135px; object-fit: cover;" />
+
+                                <div class="flex-grow-1">
+                                    <h5 class="fw-bold text-dark mb-1">@(item.Showtime?.Movie?.Title ?? "Phim")</h5>
+                                    <span class="badge bg-danger mb-2">@(item.Showtime?.Room?.RoomName ?? "Phòng chiếu")</span>
+
+                                    <p class="small text-muted mb-1">
+                                        <i class="bi bi-calendar-event text-danger me-1"></i>Suất chiếu:
+                                        <strong class="text-dark">@item.Showtime?.StartTime.ToString("HH:mm - dd/MM/yyyy")</strong>
+                                    </p>
+                                    <p class="small text-muted mb-1">
+                                        <i class="bi bi-grid-3x3 text-danger me-1"></i>Vị trí ghế:
+                                        <strong class="text-danger">@item.Seats</strong>
+                                    </p>
+                                    <p class="small text-muted mb-0">
+                                        <i class="bi bi-credit-card text-danger me-1"></i>Thanh toán:
+                                        <strong class="text-dark">@item.PaymentMethod</strong>
+                                        <span class="text-muted">(@item.BookingTime.ToString("dd/MM/yyyy HH:mm"))</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-light d-flex justify-content-between align-items-center px-3 py-2">
+                            <div>
+                                <span class="text-muted small">Tổng tiền:</span>
+                                <strong class="text-danger fs-5 ms-1">@item.TotalAmount.ToString("#,##0") VNĐ</strong>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (isUpcoming)
+                                {
+                                    <span class="badge bg-primary">Sắp chiếu</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Đã chiếu</span>
+                                }
+                                <a asp-controller="Booking" asp-action="BookingSuccess" asp-route-bookingId="@item.BookingId"
+                                   class="btn btn-sm btn-outline-dark fw-semibold">
+                                    Chi tiết vé
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-ticket-detailed text-muted" style="font-size: 3.5rem;"></i>
+                <h5 class="fw-bold text-dark mt-3">Bạn chưa có đơn đặt vé nào</h5>
+                <p class="text-muted mb-4">Hãy chọn bộ phim yêu thích và đặt vé ngay hôm nay!</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-danger fw-bold px-4 py-2">
+                    ĐẶT VÉ NGAY
+                </a>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,106 @@
+﻿@model ZigZig.Cinema.Models.Movie
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-5">
+    <!-- Breadcrumb điều hướng -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-decoration-none text-muted">Phim đang chiếu</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Poster Phim bên trái -->
+        <div class="col-md-4 text-center">
+            <div class="shadow-lg rounded overflow-hidden">
+                <img src="@(string.IsNullOrEmpty(Model.PosterUrl) ? "https://via.placeholder.com/350x500?text=ZigZag+Cinema" : Model.PosterUrl)"
+                     alt="@Model.Title" class="img-fluid w-100" style="max-height: 500px; object-fit: cover;" />
+            </div>
+        </div>
+
+        <!-- Thông tin chi tiết Phim bên phải -->
+        <div class="col-md-8">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <h2 class="fw-bold text-dark mb-0">@Model.Title</h2>
+                @if (Model.Status == "HOT")
+                {
+                    <span class="badge bg-danger px-2 py-1 fs-6">HOT</span>
+                }
+                else if (Model.Status == "NEW")
+                {
+                    <span class="badge bg-primary px-2 py-1 fs-6">MỚI</span>
+                }
+            </div>
+
+            <!-- Thời lượng & Ngày chiếu -->
+            <div class="d-flex align-items-center gap-3 text-muted mb-3">
+                <span><i class="bi bi-clock me-1 text-warning"></i> @Model.Duration Phút</span>
+                <span><i class="bi bi-calendar-event me-1 text-warning"></i> @DateTime.Now.ToString("dd/MM/yyyy")</span>
+            </div>
+
+            <!-- Đánh giá sao -->
+            <div class="mb-3">
+                <span class="text-warning fs-5 fw-bold"><i class="bi bi-star-fill me-1"></i>8.2</span>
+                <span class="text-muted fs-6">(88 votes)</span>
+            </div>
+
+            <!-- Thông tin Quốc gia, Thể loại, Diễn viên -->
+            <div class="mb-3">
+                <p class="mb-2"><strong class="text-secondary">Quốc gia:</strong> Việt Nam</p>
+
+                <!-- Thể loại -->
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <strong class="text-secondary me-1">Thể loại:</strong>
+                    @if (!string.IsNullOrEmpty(Model.Genre))
+                    {
+                        @foreach (var genre in Model.Genre.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="badge bg-light text-dark border px-3 py-2 rounded-pill">@genre</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Chưa cập nhật</span>
+                    }
+                </div>
+
+                <!-- Diễn viên -->
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <strong class="text-secondary me-1">Diễn viên:</strong>
+                    @if (!string.IsNullOrEmpty(Model.Actors))
+                    {
+                        @foreach (var actor in Model.Actors.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            <span class="badge bg-light text-dark border px-3 py-2 rounded-3">@actor</span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Chưa cập nhật</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Nội dung tóm tắt phim -->
+            <div class="mt-4">
+                <h5 class="fw-bold text-dark border-bottom pb-2">Nội dung phim</h5>
+                <p class="text-secondary" style="line-height: 1.6;">
+                    @(string.IsNullOrEmpty(Model.Description) ? "Chưa có mô tả chi tiết cho bộ phim này." : Model.Description)
+                </p>
+            </div>
+
+            <!-- Nút mua vé -->
+            <div class="mt-4">
+                <a asp-controller="Booking" asp-action="SelectShowtime" asp-route-movieId="@Model.MovieId"
+                   class="btn btn-danger btn-lg px-5 fw-bold shadow">
+                    <i class="bi bi-ticket-perforated-fill me-2"></i> MUA VÉ NGAY
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

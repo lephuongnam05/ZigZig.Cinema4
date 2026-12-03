@@ -1,0 +1,232 @@
+﻿@model ZigZig.Cinema.Models.ViewModels.RegisterAdminViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký Quản trị viên";
+}
+
+<div class="container py-5" style="max-width: 750px;">
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-header bg-danger text-white text-center py-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-shield-lock-fill me-2"></i>ĐĂNG KÝ TÀI KHOẢN ADMIN</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="RegisterAdmin" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <!-- Mã xác thực Admin -->
+                <div class="mb-3 p-3 bg-light rounded border border-warning">
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-key-fill text-warning me-1"></i> Mã bí mật Admin (Admin Secret Key)</label>
+                    <input asp-for="AdminSecretKey" type="password" class="form-control" placeholder="Nhập mã bảo mật để tạo Admin..." />
+                    <span asp-validation-for="AdminSecretKey" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Họ và tên</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Nhập họ và tên..." />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Email quản trị</label>
+                        <input asp-for="Email" class="form-control" placeholder="example@gmail.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Mật khẩu</label>
+                        <input asp-for="Password" class="form-control" placeholder="******" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Xác nhận mật khẩu</label>
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="******" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Số điện thoại</label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="0901234567" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Số CCCD (12 số)</label>
+                        <input asp-for="IdentityCard" class="form-control" placeholder="079099xxxxxx" maxlength="12" />
+                        <span asp-validation-for="IdentityCard" class="text-danger small"></span>
+                    </div>
+                </div>
+
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label fw-bold d-block">Ngày sinh & Giới tính <span class="text-danger">*</span></label>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+
+                            <!-- Select Chọn Ngày -->
+                            <select asp-for="Day" class="form-select d-inline-block" style="width: 85px;">
+                                @for (int d = 1; d <= 31; d++)
+                                {
+                                    <option value="@d">@(d < 10 ? "0" + d : d.ToString())</option>
+                                }
+                            </select>
+
+                            <!-- Select Chọn Tháng -->
+                            <select asp-for="Month" class="form-select d-inline-block" style="width: 85px;">
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    <option value="@m">@(m < 10 ? "0" + m : m.ToString())</option>
+                                }
+                            </select>
+
+                            <!-- Select Chọn Năm -->
+                            <select asp-for="Year" class="form-select d-inline-block" style="width: 105px;">
+                                @for (int y = DateTime.Now.Year; y >= 1950; y--)
+                                {
+                                    <option value="@y">@y</option>
+                                }
+                            </select>
+
+                            <span class="text-danger fw-bold ms-1 me-2">*</span>
+
+                            <!-- Radio chọn Giới tính Nam / Nữ -->
+                            <div class="form-check form-check-inline mb-0 ms-2">
+                                <input class="form-check-input" type="radio" asp-for="Gender" id="adminGenderNam" value="Nam" checked>
+                                <label class="form-check-label fw-bold" for="adminGenderNam">Nam</label>
+                            </div>
+                            <div class="form-check form-check-inline mb-0">
+                                <input class="form-check-input" type="radio" asp-for="Gender" id="adminGenderNu" value="Nữ">
+                                <label class="form-check-label fw-bold" for="adminGenderNu">Nữ</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHỐI ĐỊA CHỈ HÀNH CHÍNH TỰ ĐỘNG -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Địa chỉ cư trú <span class="text-danger">*</span></label>
+
+                    <!-- 3 ô Select chọn Tỉnh/Thành, Quận/Huyện, Phường/Xã -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-4">
+                            <select id="provinceSelect" class="form-select">
+                                <option value="">-- Chọn Tỉnh/Thành --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="districtSelect" class="form-select" disabled>
+                                <option value="">-- Chọn Quận/Huyện --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="wardSelect" class="form-select" disabled>
+                                <option value="">-- Chọn Phường/Xã --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Ô nhập số nhà, tên đường -->
+                    <input type="text" id="streetInput" class="form-control" placeholder="Số nhà, tên đường (Ví dụ: 180 Cao Lỗ)..." />
+
+                    <!-- Hidden field lưu tổng hợp địa chỉ hoàn chỉnh để gửi về Controller -->
+                    <input type="hidden" asp-for="Address" id="FullAddressInput" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold mt-3 shadow">ĐĂNG KÝ TÀI KHOẢN ADMIN</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const provinceSelect = document.getElementById('provinceSelect');
+        const districtSelect = document.getElementById('districtSelect');
+        const wardSelect = document.getElementById('wardSelect');
+        const streetInput = document.getElementById('streetInput');
+        const fullAddressInput = document.getElementById('FullAddressInput');
+
+        // 1. Tải danh sách Tỉnh/Thành khi vào trang
+        fetch('https://provinces.open-api.vn/api/p/')
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.code;
+                    opt.textContent = p.name;
+                    provinceSelect.appendChild(opt);
+                });
+            });
+
+        // 2. Khi chọn Tỉnh/Thành -> Tải Quận/Huyện tương ứng
+        provinceSelect.addEventListener('change', function () {
+            const pCode = this.value;
+            districtSelect.innerHTML = '<option value="">-- Chọn Quận/Huyện --</option>';
+            wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+            districtSelect.disabled = true;
+            wardSelect.disabled = true;
+
+            if (pCode) {
+                fetch(`https://provinces.open-api.vn/api/p/${pCode}?depth=2`)
+                    .then(res => res.json())
+                    .then(data => {
+                        data.districts.forEach(d => {
+                            const opt = document.createElement('option');
+                            opt.value = d.code;
+                            opt.textContent = d.name;
+                            districtSelect.appendChild(opt);
+                        });
+                        districtSelect.disabled = false;
+                    });
+            }
+            updateFullAddress();
+        });
+
+        // 3. Khi chọn Quận/Huyện -> Tải Phường/Xã tương ứng
+        districtSelect.addEventListener('change', function () {
+            const dCode = this.value;
+            wardSelect.innerHTML = '<option value="">-- Chọn Phường/Xã --</option>';
+            wardSelect.disabled = true;
+
+            if (dCode) {
+                fetch(`https://provinces.open-api.vn/api/d/${dCode}?depth=2`)
+                    .then(res => res.json())
+                    .then(data => {
+                        data.wards.forEach(w => {
+                            const opt = document.createElement('option');
+                            opt.value = w.code;
+                            opt.textContent = w.name;
+                            wardSelect.appendChild(opt);
+                        });
+                        wardSelect.disabled = false;
+                    });
+            }
+            updateFullAddress();
+        });
+
+        wardSelect.addEventListener('change', updateFullAddress);
+        streetInput.addEventListener('input', updateFullAddress);
+
+        // 4. Hàm tự động gộp địa chỉ gửi về Controller
+        function updateFullAddress() {
+            const street = streetInput.value.trim();
+            const ward = wardSelect.options[wardSelect.selectedIndex]?.text || '';
+            const district = districtSelect.options[districtSelect.selectedIndex]?.text || '';
+            const province = provinceSelect.options[provinceSelect.selectedIndex]?.text || '';
+
+            const parts = [];
+            if (street) parts.push(street);
+            if (ward && !ward.startsWith('--')) parts.push(ward);
+            if (district && !district.startsWith('--')) parts.push(district);
+            if (province && !province.startsWith('--')) parts.push(province);
+
+            fullAddressInput.value = parts.join(', ');
+        }
+    </script>
+}

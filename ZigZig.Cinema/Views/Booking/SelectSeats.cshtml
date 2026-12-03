@@ -1,0 +1,259 @@
+﻿@using System.Globalization
+@model ZigZig.Cinema.Models.Showtime
+
+@{
+    ViewData["Title"] = "Chọn ghế xem phim";
+    var bookedSeats = ViewBag.BookedSeats as List<string> ?? new List<string>();
+}
+
+<style>
+    /* Ghế trống: luôn giữ nền trắng */
+    .seat-available {
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1.5px solid #ced4da !important;
+    }
+
+        .seat-available:hover {
+            border-color: #212529 !important;
+            background-color: #ffffff !important;
+        }
+
+    /* Ghế đã đặt (thanh toán thành công): màu đỏ & khóa chọn */
+    .seat-booked {
+        background-color: #dc3545 !important;
+        border-color: #dc3545 !important;
+        color: #ffffff !important;
+        cursor: not-allowed !important;
+        opacity: 0.95;
+    }
+</style>
+
+<div class="container py-4">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger text-center fw-bold mb-4">
+            <i class="bi bi-exclamation-circle-fill me-1"></i> @TempData["Error"]
+        </div>
+    }
+
+    <div class="row">
+        <!-- CỘT BÊN TRÁI: SƠ ĐỒ GHẾ CHIẾU -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h5 class="fw-bold mb-0 text-uppercase"><i class="bi bi-grid-3x3-gap-fill me-2 text-danger"></i>Sơ đồ chọn ghế</h5>
+                </div>
+                <div class="card-body p-4 text-center">
+
+                    <!-- Màn hình xem phim -->
+                    <div class="w-100 bg-secondary text-white py-1 mb-5 rounded shadow-sm fw-bold" style="letter-spacing: 5px; opacity: 0.85;">
+                        MÀN HÌNH
+                    </div>
+
+                    <!-- Lưới ghế rạp (A1 -> F10) -->
+                    <div class="d-flex flex-column align-items-center gap-2 mb-4">
+                        @{
+                            string[] rows = new string[] { "A", "B", "C", "D", "E", "F" };
+                        }
+                        @foreach (var r in rows)
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold text-muted me-2" style="width: 20px;">@r</span>
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    string seatCode = $"{r}{i}";
+                                    bool isBooked = bookedSeats.Contains(seatCode);
+
+                                    if (isBooked)
+                                    {
+                                        <button type="button"
+                                                class="btn seat-btn seat-booked p-0 fw-bold rounded-2"
+                                                data-seat="@seatCode"
+                                                disabled
+                                                title="Ghế đã đặt"
+                                                style="width: 38px; height: 38px; font-size: 0.85rem;">
+                                            @i
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button"
+                                                class="btn seat-btn seat-available p-0 fw-bold rounded-2"
+                                                data-seat="@seatCode"
+                                                onclick="toggleSeat(this)"
+                                                style="width: 38px; height: 38px; font-size: 0.85rem; cursor: pointer;">
+                                            @i
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Ghi chú trạng thái ghế -->
+                    <div class="d-flex justify-content-center gap-4 border-top pt-3 text-muted small">
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block bg-white border rounded" style="width: 18px; height: 18px;"></span> Ghế trống
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block bg-success rounded" style="width: 18px; height: 18px;"></span> Đang chọn
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block bg-danger rounded" style="width: 18px; height: 18px;"></span> <span class="text-danger fw-bold">Đã đặt</span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border mt-3 mb-0 py-2 small text-muted">
+                        <i class="bi bi-tag-fill text-danger me-1"></i>Ưu đãi: Đặt <strong>ghế đôi</strong> trên cùng hàng (VD: A1-A2) được <strong>giảm 10%</strong>!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT BÊN PHẢI: THÔNG TIN VÉ & TỔNG TIỀN -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-ticket-perforated me-2"></i>THÔNG TIN ĐẶT VÉ</h5>
+                </div>
+                <div class="card-body p-4">
+                    <h4 class="fw-bold text-dark mb-3">@(Model.Movie?.Title ?? "Tên Phim")</h4>
+
+                    <p class="mb-2 text-muted"><i class="bi bi-door-open me-2 text-danger"></i>Phòng chiếu: <strong class="text-dark">@(Model.Room?.RoomName ?? "Phòng chiếu")</strong></p>
+                    <p class="mb-2 text-muted"><i class="bi bi-calendar-check me-2 text-danger"></i>Suất chiếu: <strong class="text-dark">@Model.StartTime.ToString("HH:mm - dd/MM/yyyy")</strong></p>
+                    <p class="mb-3 text-muted"><i class="bi bi-tag me-2 text-danger"></i>Giá vé: <strong class="text-dark">@Model.TicketPrice.ToString("#,##0") VNĐ / vé</strong></p>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <span class="text-muted d-block mb-1">Ghế đã chọn:</span>
+                        <div id="selectedSeatsList" class="fw-bold text-danger fs-5">Chưa chọn ghế nào</div>
+                    </div>
+
+                    <!-- Chi tiết giảm giá 10% khi chọn ghế đôi kế nhau -->
+                    <div id="discountInfo" class="bg-light rounded-2 p-2 mb-3 small d-none">
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Tạm tính:</span>
+                            <span id="subTotalPrice">0 VNĐ</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-success fw-bold">
+                            <span>Giảm 10% (ghế đôi):</span>
+                            <span id="discountPrice">-0 VNĐ</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 pt-2 border-top">
+                        <span class="fw-bold text-dark fs-5">TỔNG TIỀN:</span>
+                        <span id="totalPrice" class="fw-bold text-danger fs-4">0 VNĐ</span>
+                    </div>
+
+                    <form asp-controller="Booking" asp-action="Checkout" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="showtimeId" value="@Model.ShowtimeId" />
+                        <input type="hidden" name="selectedSeats" id="selectedSeatsInput" />
+                        <input type="hidden" name="totalAmount" id="totalAmountInput" />
+                        <button type="submit" id="btnSubmitBooking" class="btn btn-danger btn-lg w-100 fw-bold shadow" disabled>
+                            TIẾP TỤC THANH TOÁN
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ticketPrice = @Convert.ToInt64(Model.TicketPrice);
+    let selectedSeats = [];
+
+    function toggleSeat(btn) {
+        const seatCode = btn.getAttribute('data-seat');
+
+        if (selectedSeats.includes(seatCode)) {
+            // Bỏ chọn -> Trả về ghế trắng
+            selectedSeats = selectedSeats.filter(code => code !== seatCode);
+            btn.classList.remove('btn-success', 'text-white');
+            btn.classList.add('seat-available');
+        } else {
+            // Đang chọn -> Đổi sang màu xanh lá
+            selectedSeats.push(seatCode);
+            btn.classList.remove('seat-available');
+            btn.classList.add('btn-success', 'text-white');
+        }
+
+        updateBookingSummary();
+    }
+
+    // Đếm số cặp 2 ghế kế nhau trên cùng một hàng (VD: A1-A2)
+    function countAdjacentPairs(seats) {
+        const rowGroups = {};
+        seats.forEach(code => {
+            const row = code.charAt(0);
+            const num = parseInt(code.substring(1), 10);
+            if (!rowGroups[row]) rowGroups[row] = [];
+            rowGroups[row].push(num);
+        });
+
+        let pairs = 0;
+        for (const row in rowGroups) {
+            const nums = rowGroups[row].sort((a, b) => a - b);
+            let i = 0;
+            while (i < nums.length - 1) {
+                if (nums[i + 1] === nums[i] + 1) {
+                    pairs++;
+                    i += 2; // Mỗi cặp 2 ghế kế nhau tính 1 lần giảm 10%
+                } else {
+                    i++;
+                }
+            }
+        }
+        return pairs;
+    }
+
+    function updateBookingSummary() {
+        const selectedSeatsList = document.getElementById('selectedSeatsList');
+        const discountInfo = document.getElementById('discountInfo');
+        const subTotalPriceEl = document.getElementById('subTotalPrice');
+        const discountPriceEl = document.getElementById('discountPrice');
+        const totalPriceEl = document.getElementById('totalPrice');
+        const selectedSeatsInput = document.getElementById('selectedSeatsInput');
+        const totalAmountInput = document.getElementById('totalAmountInput');
+        const btnSubmitBooking = document.getElementById('btnSubmitBooking');
+
+        if (selectedSeats.length > 0) {
+            // Sắp xếp ghế chuẩn theo hàng và số ghế (A2 đứng trước A10)
+            selectedSeats.sort((a, b) => {
+                if (a[0] !== b[0]) return a[0].localeCompare(b[0]);
+                return parseInt(a.substring(1)) - parseInt(b.substring(1));
+            });
+
+            selectedSeatsList.textContent = selectedSeats.join(', ');
+
+            const subTotal = selectedSeats.length * ticketPrice;
+            const pairs = countAdjacentPairs(selectedSeats);
+            const discount = Math.round(pairs * (2 * ticketPrice) * 0.10);
+            const finalTotal = subTotal - discount;
+
+            if (discount > 0) {
+                discountInfo.classList.remove('d-none');
+                subTotalPriceEl.textContent = subTotal.toLocaleString('vi-VN') + ' VNĐ';
+                discountPriceEl.textContent = '-' + discount.toLocaleString('vi-VN') + ' VNĐ';
+            } else {
+                discountInfo.classList.add('d-none');
+            }
+
+            totalPriceEl.textContent = finalTotal.toLocaleString('vi-VN') + ' VNĐ';
+            selectedSeatsInput.value = selectedSeats.join(',');
+            totalAmountInput.value = finalTotal;
+            btnSubmitBooking.disabled = false;
+        } else {
+            selectedSeatsList.textContent = 'Chưa chọn ghế nào';
+            discountInfo.classList.add('d-none');
+            totalPriceEl.textContent = '0 VNĐ';
+            selectedSeatsInput.value = '';
+            totalAmountInput.value = 0;
+            btnSubmitBooking.disabled = true;
+        }
+    }
+</script>

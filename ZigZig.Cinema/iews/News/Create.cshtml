@@ -1,0 +1,49 @@
+﻿@model ZigZig.Cinema.Models.News
+@{
+    ViewData["Title"] = "Thêm tin tức / ưu đãi mới";
+}
+
+<div class="container py-4" style="max-width: 700px;">
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-header bg-danger text-white py-3">
+            <h4 class="fw-bold mb-0">THÊM TIN MỚI & ƯU ĐÃI</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" enctype="multipart/form-data" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-bold">Tiêu đề bài viết</label>
+                    <input asp-for="Title" class="form-control" required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Summary" class="form-label fw-bold">Tóm tắt ngắn</label>
+                    <textarea asp-for="Summary" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Content" class="form-label fw-bold">Nội dung chi tiết</label>
+                    <textarea asp-for="Content" class="form-control" rows="6" required></textarea>
+                    <span asp-validation-for="Content" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Hình ảnh bài viết</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="IsActive" class="form-check-input" checked />
+                    <label asp-for="IsActive" class="form-check-label fw-bold">Hiển thị bài viết lên trang chủ</label>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="AdminIndex" class="btn btn-secondary fw-bold">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-danger fw-bold">Lưu bài viết</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,139 @@
+﻿@model ZigZig.Cinema.Models.Movie
+
+@{
+    ViewData["Title"] = "Chỉnh sửa phim";
+    var availableGenres = new[] { "Hài", "Tình Cảm", "Hành Động", "Chính Kịch", "Kinh Dị", "Viễn Tưởng", "Hoạt Hình", "Tâm Lý" };
+    var currentGenres = Model.Genre?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? Array.Empty<string>();
+}
+
+<div class="container py-4" style="max-width: 700px;">
+    <h3 class="fw-bold mb-4 text-warning"><i class="bi bi-pencil-square me-2"></i>CẬP NHẬT THÔNG TIN PHIM</h3>
+
+    <form asp-action="EditMovie" method="post" class="card p-4 shadow-sm border-0">
+        <input type="hidden" asp-for="MovieId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Tên phim</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold d-block">Thể loại phim</label>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var genre in availableGenres)
+                {
+                    bool isChecked = currentGenres.Contains(genre);
+                    <input type="checkbox" class="btn-check" id="btn-check-edit-@genre" name="selectedGenres" value="@genre" @(isChecked ? "checked" : "") autocomplete="off">
+                    <label class="btn btn-outline-danger btn-sm rounded-pill px-3" for="btn-check-edit-@genre">@genre</label>
+                }
+            </div>
+            <input type="hidden" asp-for="Genre" id="GenreInput" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold d-block">Diễn viên chính</label>
+
+            <div id="actorBadgeContainer" class="d-flex flex-wrap gap-2 mb-2"></div>
+
+            <div class="input-group">
+                <input type="text" id="actorInput" class="form-control" placeholder="Nhập tên diễn viên rồi nhấn Thêm hoặc Enter..." />
+                <button type="button" id="btnAddActor" class="btn btn-outline-danger fw-bold">+ Thêm diễn viên</button>
+            </div>
+
+            <input type="hidden" asp-for="Actors" id="ActorsInput" />
+            <span asp-validation-for="Actors" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Mô tả nội dung</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Thời lượng (Phút)</label>
+                <input asp-for="Duration" type="number" class="form-control" />
+                <span asp-validation-for="Duration" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Trạng thái</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="HOT">HOT</option>
+                    <option value="NEW">MỚI</option>
+                    <option value="NORMAL">BÌNH THƯỜNG</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Đường dẫn Poster (URL)</label>
+            <input asp-for="PosterUrl" class="form-control" />
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <a asp-action="Movies" class="btn btn-secondary">Hủy bỏ</a>
+            <button type="submit" class="btn btn-warning fw-bold px-4">CẬP NHẬT</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Lấy danh sách diễn viên hiện tại từ Model
+        const initialActors = "@Html.Raw(Model.Actors ?? "")";
+        const actorList = initialActors ? initialActors.split(',').map(a => a.trim()).filter(a => a.length > 0) : [];
+
+        const actorInput = document.getElementById('actorInput');
+        const btnAddActor = document.getElementById('btnAddActor');
+        const actorBadgeContainer = document.getElementById('actorBadgeContainer');
+        const actorsHiddenInput = document.getElementById('ActorsInput');
+
+        function renderActorBadges() {
+            actorBadgeContainer.innerHTML = '';
+            actorList.forEach((actor, index) => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-danger p-2 fs-6 rounded-pill d-inline-flex align-items-center gap-2 shadow-sm';
+                badge.innerHTML = `
+                            <span>${actor}</span>
+                            <button type="button" class="btn-close btn-close-white" style="font-size: 0.65rem;" onclick="removeActor(${index})"></button>
+                        `;
+                actorBadgeContainer.appendChild(badge);
+            });
+            actorsHiddenInput.value = actorList.join(', ');
+        }
+
+        function addActor() {
+            const name = actorInput.value.trim();
+            if (name !== '' && !actorList.includes(name)) {
+                actorList.push(name);
+                actorInput.value = '';
+                renderActorBadges();
+            }
+            actorInput.focus();
+        }
+
+        function removeActor(index) {
+            actorList.splice(index, 1);
+            renderActorBadges();
+        }
+
+        btnAddActor.addEventListener('click', addActor);
+        actorInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addActor();
+            }
+        });
+
+        // Vẽ các diễn viên có sẵn ngay khi tải trang
+        renderActorBadges();
+
+        document.querySelector('form').addEventListener('submit', function () {
+            const checkedGenres = Array.from(document.querySelectorAll('input[name="selectedGenres"]:checked'))
+                .map(cb => cb.value);
+            document.getElementById('GenreInput').value = checkedGenres.join(', ');
+        });
+    </script>
+}

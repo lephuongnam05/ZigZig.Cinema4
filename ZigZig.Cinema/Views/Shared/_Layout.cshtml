@@ -1,0 +1,137 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var userName = HttpContextAccessor.HttpContext?.Session.GetString("UserName");
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+    var userEmail = HttpContextAccessor.HttpContext?.Session.GetString("ResetEmail");
+    var userPhone = HttpContextAccessor.HttpContext?.Session.GetString("UserPhone");
+    var userDob = HttpContextAccessor.HttpContext?.Session.GetString("UserDob");
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ZigZag Cinema</title>
+    <link rel="icon" type="image/x-icon" href="~/zigzig-favicon.ico" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-zigzag shadow-sm">
+            <div class="container">
+                <a class="navbar-brand p-0" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/Logo.png" alt="ZigZag Cinema Logo" height="40" class="d-inline-block align-text-top" />
+                </a>
+                <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-menu ms-auto navbar-nav align-items-center">
+
+                        <!-- Nút Tin mới & Ưu đãi: Giữ cố định dẫn về trang xem tin tức như User bình thường -->
+                        <li class="nav-item">
+                            <a class="nav-link text-white fw-bold" asp-controller="News" asp-action="Index">Tin mới & Ưu đãi</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="/#movies-section">Danh sách phim</a>
+                        </li>
+
+                        @if (!string.IsNullOrEmpty(userName))
+                        {
+                            <li class="nav-item dropdown ms-lg-2">
+                                <a class="nav-link dropdown-toggle fw-bold text-white" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-person-circle me-1"></i> @userName
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow p-3" style="min-width: 260px; border-radius: 10px;">
+                                    <!-- Khối thông tin cá nhân của tài khoản -->
+                                    <li class="px-2 py-1">
+                                        <div class="fw-bold text-danger fs-6 border-bottom pb-2 mb-2">
+                                            <i class="bi bi-card-heading me-1"></i> Thông tin tài khoản
+                                        </div>
+                                        <div class="small text-secondary mb-1 text-truncate">
+                                            <i class="bi bi-envelope-fill me-2 text-dark"></i><b>Email:</b> @userEmail
+                                        </div>
+                                        <div class="small text-secondary mb-1">
+                                            <i class="bi bi-telephone-fill me-2 text-dark"></i><b>SĐT:</b> @userPhone
+                                        </div>
+                                        <div class="small text-secondary mb-2">
+                                            <i class="bi bi-calendar-event-fill me-2 text-dark"></i><b>Ngày sinh:</b> @userDob
+                                        </div>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <!-- Mục Vé của tôi -->
+                                    <li>
+                                        <a class="dropdown-item fw-bold text-dark rounded mb-1" asp-controller="Booking" asp-action="MyBookings">
+                                            <i class="bi bi-ticket-perforated-fill me-2 text-danger"></i> Vé của tôi
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <!-- Chỉ hiển thị các mục Quản lý Thêm / Sửa / Xóa khi là Admin -->
+                                    @if (userRole == "Admin")
+                                    {
+                                        <li>
+                                            <a class="dropdown-item fw-bold text-dark rounded mb-1" asp-controller="Admin" asp-action="Movies">
+                                                <i class="bi bi-film me-2 text-danger"></i> Quản lý Phim
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item fw-bold text-dark rounded mb-1" asp-controller="News" asp-action="AdminIndex">
+                                                <i class="bi bi-newspaper me-2 text-danger"></i> Quản lý Tin mới & Ưu đãi
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                    }
+
+                                    <!-- Nút Đăng xuất -->
+                                    <li>
+                                        <a class="dropdown-item text-danger fw-bold rounded" asp-controller="Account" asp-action="Logout">
+                                            <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-outline-custom me-2" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-danger-custom" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-1">&copy; @DateTime.Now.Year - ZigZag Cinema. Hệ thống đặt vé xem phim trực tuyến.</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+
+@* Scaffold-DbContext "Server=(localdb)\MSSQLLocalDB;Database=ZigZagCinemaDB;Trusted_Connection=True;TrustServerCertificate=True" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -Context ApplicationDbContext -Force *@

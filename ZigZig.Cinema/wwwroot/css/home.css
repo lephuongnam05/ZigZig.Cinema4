@@ -1,0 +1,157 @@
+﻿/* ==========================================
+   HOME PAGE STYLES (home.css)
+   ========================================== */
+
+/* Hero Banner */
+.hero-banner {
+    background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1200&fit=crop') center/cover no-repeat;
+    padding: 80px 0;
+    color: #ffffff;
+    text-align: center;
+    border-bottom: 3px solid #e50914;
+}
+
+.hero-title {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    color: #d1d5db;
+}
+
+/* Movie Card Components */
+.movie-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background-color: #000;
+}
+
+    .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+    }
+
+.movie-poster {
+    height: 360px;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+}
+
+.movie-card:hover .movie-poster {
+    opacity: 0.85;
+}
+
+.booking-btn-wrapper {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+}
+
+/* Badge Tags (HOT / NEW) */
+.badge-tag {
+    position: absolute !important; /* không theo bootstrap mà theo custom */
+    top: 10px !important;
+    left: 10px !important;
+    right: auto !important;
+    width: fit-content !important; /* ôm sát vừa khít độ dài chữ */
+    max-width: max-content !important;
+    display: inline-block !important;
+    padding: 3px 8px !important;
+    font-size: 0.7rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px !important;
+    border-radius: 4px !important;
+    color: #ffffff !important;
+    z-index: 2 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+}
+
+.badge-hot {
+    background-color: #e50914;
+}
+
+.badge-new {
+    background-color: #0d6efd;
+}
+
+/* Hover Overlay Button */
+.movie-overlay-btn {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 15px;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    display: flex;
+    justify-content: center;
+}
+
+.movie-card:hover .movie-overlay-btn {
+    opacity: 1;
+}
+
+.movie-title {
+    font-size: 1rem;
+    color: #212529;
+    margin-top: 10px;
+}
+.movie-scroll-container {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible; /* Đổi sang visible để không cấn nội dung bên dưới */
+    gap: 1.25rem; /* Tạo khoảng cách chuẩn giữa các card phim */
+    padding-top: 10px;
+    padding-bottom: 20px; /* Dành khoảng trống cho tên phim và thanh cuộn */
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.movie-scroll-item {
+    flex: 0 0 240px;
+    max-width: 240px;
+}
+
+/* Khung card chứa poster */
+.movie-card {
+    position: relative;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #1a1d20;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+    .movie-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3) !important;
+    }
+
+.movie-poster {
+    width: 100%;
+    height: 340px; /* Khống chế chiều cao poster mượt hơn */
+    object-fit: cover;
+    display: block;
+}
+
+/* Custom thanh cuộn ngang đẹp mắt */
+.movie-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.movie-scroll-container::-webkit-scrollbar-track {
+    background: #e9ecef;
+    border-radius: 10px;
+}
+
+.movie-scroll-container::-webkit-scrollbar-thumb {
+    background: #e50914;
+    border-radius: 10px;
+}
+
+    .movie-scroll-container::-webkit-scrollbar-thumb:hover {
+        background: #b20710;
+    }

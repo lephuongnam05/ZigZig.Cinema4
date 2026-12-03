@@ -1,0 +1,88 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@model IEnumerable<ZigZig.Cinema.Models.Showtime>
+
+@{
+    ViewData["Title"] = "Chọn suất chiếu";
+    var movie = ViewBag.Movie as ZigZig.Cinema.Models.Movie;
+    bool isLoggedIn = HttpContextAccessor.HttpContext?.Session.GetInt32("UserId") != null
+                   || !string.IsNullOrEmpty(HttpContextAccessor.HttpContext?.Session.GetString("UserName"));
+}
+
+<div class="container py-5">
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning text-center fw-bold mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-danger text-white p-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-calendar3 me-2"></i>LỊCH CHIẾU PHIM</h4>
+        </div>
+        <div class="card-body p-4">
+            @if (movie != null)
+            {
+                <div class="d-flex gap-4 mb-4 pb-3 border-bottom align-items-center">
+                    <img src="@(string.IsNullOrEmpty(movie.PosterUrl) ? "https://via.placeholder.com/120x160" : movie.PosterUrl)"
+                         alt="@movie.Title" class="rounded shadow-sm" style="width: 100px; height: 140px; object-fit: cover;" />
+                    <div>
+                        <h3 class="fw-bold text-dark mb-2">@movie.Title</h3>
+                        <p class="text-muted mb-1"><i class="bi bi-clock text-warning me-1"></i>Thời lượng: <strong>@movie.Duration phút</strong></p>
+                        <p class="text-muted mb-1"><i class="bi bi-tags text-warning me-1"></i>Thể loại: <strong>@(string.IsNullOrEmpty(movie.Genre) ? "Chưa cập nhật" : movie.Genre)</strong></p>
+                        <p class="text-muted mb-0"><i class="bi bi-person text-warning me-1"></i>Diễn viên: <strong>@(string.IsNullOrEmpty(movie.Actors) ? "Chưa cập nhật" : movie.Actors)</strong></p>
+                    </div>
+                </div>
+            }
+
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history text-danger me-2"></i>Vui lòng chọn khung giờ chiếu:</h5>
+
+            @if (Model != null && Model.Any())
+            {
+                <!-- Nhóm suất chiếu theo Ngày -->
+                @foreach (var dateGroup in Model.GroupBy(s => s.StartTime.Date))
+                {
+                    <div class="mb-4">
+                        <div class="bg-light p-2 px-3 rounded border-start border-4 border-danger fw-bold text-secondary mb-3">
+                            <i class="bi bi-calendar-event me-2"></i>Thứ @((int)dateGroup.Key.DayOfWeek == 0 ? "Chủ Nhật" : (int)dateGroup.Key.DayOfWeek + 1), Ngày @dateGroup.Key.ToString("dd/MM/yyyy")
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3">
+                            @foreach (var showtime in dateGroup)
+                            {
+                                string seatUrl = Url.Action("SelectSeats", "Booking", new { showtimeId = showtime.ShowtimeId }) ?? "";
+
+                                if (isLoggedIn)
+                                {
+                                    <a asp-controller="Booking" asp-action="SelectSeats" asp-route-showtimeId="@showtime.ShowtimeId"
+                                       class="btn btn-outline-danger btn-lg px-4 py-2 rounded-3 text-decoration-none shadow-sm flex-column d-inline-flex align-items-center">
+                                        <span class="fw-bold fs-5">@showtime.StartTime.ToString("HH:mm")</span>
+                                        <small class="text-muted" style="font-size: 0.75rem;">Phòng: @(showtime.Room?.RoomName ?? "Phòng chiếu")</small>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@seatUrl"
+                                       class="btn btn-outline-danger btn-lg px-4 py-2 rounded-3 text-decoration-none shadow-sm flex-column d-inline-flex align-items-center">
+                                        <span class="fw-bold fs-5">@showtime.StartTime.ToString("HH:mm")</span>
+                                        <small class="text-muted" style="font-size: 0.75rem;">Phòng: @(showtime.Room?.RoomName ?? "Phòng chiếu")</small>
+                                    </a>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning text-center my-4 py-4 rounded-3">
+                    <i class="bi bi-exclamation-triangle-fill fs-2 d-block mb-2 text-warning"></i>
+                    <h5 class="fw-bold">Chưa có lịch chiếu cho bộ phim này</h5>
+                    <p class="text-muted mb-3">Vui lòng quay lại sau hoặc chọn bộ phim khác.</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-danger fw-bold px-4">Xem phim khác</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

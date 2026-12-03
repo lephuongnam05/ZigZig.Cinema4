@@ -1,0 +1,112 @@
+﻿@model IEnumerable<ZigZig.Cinema.Models.News>
+@{
+    ViewData["Title"] = "Quản lý Tin tức & Ưu đãi";
+}
+
+<!-- Thanh chuyển đổi nhanh dành cho Admin -->
+<div class="bg-dark py-2 mb-4 border-bottom border-secondary">
+    <div class="container d-flex gap-2">
+        <a asp-controller="Admin" asp-action="Movies" class="btn btn-outline-light btn-sm fw-bold">
+            <i class="bi bi-film me-1"></i> Quản lý Phim
+        </a>
+        <a asp-controller="News" asp-action="AdminIndex" class="btn btn-danger btn-sm fw-bold">
+            <i class="bi bi-newspaper me-1"></i> Quản lý Tin mới & Ưu đãi
+        </a>
+    </div>
+</div>
+
+<div class="container py-2">
+    <!-- Tiêu đề & Nút thêm mới -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-danger mb-1">
+                <i class="bi bi-newspaper me-2"></i>QUẢN LÝ TIN MỚI & ƯU ĐÃI
+            </h2>
+            <p class="text-secondary small mb-0">Danh sách các bài viết khuyến mãi và tin tức rạp chiếu phim</p>
+        </div>
+        <a asp-action="Create" class="btn btn-danger btn-lg fw-bold shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Thêm bài viết mới
+        </a>
+    </div>
+
+    <!-- Bảng danh sách bài viết -->
+    <div class="table-responsive rounded-4 shadow-lg border border-secondary" style="background-color: #1a1a1a;">
+        <table class="table table-dark table-hover align-middle mb-0">
+            <thead class="bg-dark text-danger border-bottom border-secondary">
+                <tr class="text-uppercase small fw-bold">
+                    <th style="width: 100px;">Hình ảnh</th>
+                    <th style="width: 250px;">Tiêu đề</th>
+                    <th>Tóm tắt nội dung</th>
+                    <th style="width: 140px;">Ngày tạo</th>
+                    <th style="width: 110px;">Trạng thái</th>
+                    <th style="width: 150px;" class="text-center">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-news.jpg" : item.ImageUrl)"
+                                     alt="@item.Title"
+                                     class="rounded-3 shadow-sm border border-secondary"
+                                     style="width: 85px; height: 55px; object-fit: cover;" />
+                            </td>
+                            <td>
+                                <span class="fw-bold text-white d-block text-truncate" style="max-width: 240px;" title="@item.Title">
+                                    @item.Title
+                                </span>
+                            </td>
+                            <td class="text-secondary small">
+                                <span class="d-inline-block text-truncate" style="max-width: 300px;" title="@item.Summary">
+                                    @(string.IsNullOrEmpty(item.Summary) ? "Chưa có tóm tắt" : item.Summary)
+                                </span>
+                            </td>
+                            <td class="small text-secondary">
+                                <i class="bi bi-calendar3 me-1"></i>@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="badge bg-success bg-opacity-25 text-success border border-success rounded-pill px-3 py-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Hiển thị
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary rounded-pill px-3 py-2">
+                                        <i class="bi bi-eye-slash-fill me-1"></i>Ẩn
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="Edit" asp-route-id="@item.NewsId" class="btn btn-sm btn-outline-warning fw-bold">
+                                        <i class="bi bi-pencil-square"></i> Sửa
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.NewsId" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bài viết này không?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-secondary">
+                            <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                            <span>Chưa có bài viết tin tức hoặc ưu đãi nào.</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
