@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ZigZig.Cinema")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+79a1ced727856cdede041cc67439dfa6237d3d02")]
 [assembly: System.Reflection.AssemblyProductAttribute("ZigZig.Cinema")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ZigZig.Cinema")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

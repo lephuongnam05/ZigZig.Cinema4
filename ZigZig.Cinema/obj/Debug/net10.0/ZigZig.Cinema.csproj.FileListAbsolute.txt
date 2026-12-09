@@ -235,3 +235,4 @@ C:\Users\DELL\Downloads\ZigZig.Cinema1-master\ZigZig.Cinema1-master\ZigZig.Cinem
 C:\Users\DELL\Downloads\ZigZig.Cinema1-master\ZigZig.Cinema1-master\ZigZig.Cinema\obj\Debug\net10.0\ZigZig.Cinema.pdb
 C:\Users\DELL\Downloads\ZigZig.Cinema1-master\ZigZig.Cinema1-master\ZigZig.Cinema\obj\Debug\net10.0\ZigZig.Cinema.genruntimeconfig.cache
 C:\Users\DELL\Downloads\ZigZig.Cinema1-master\ZigZig.Cinema1-master\ZigZig.Cinema\obj\Debug\net10.0\ref\ZigZig.Cinema.dll
+C:\Users\DELL\Downloads\ZigZig.Cinema1-master\ZigZig.Cinema1-master\ZigZig.Cinema\obj\Debug\net10.0\ZigZig.Cinema.sourcelink.json
